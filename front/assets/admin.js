@@ -6,6 +6,7 @@ import {
   updateTask,
   deleteTask,
   getToken,
+  getTasks,
 } from "./api.js";
 
 const STATUSES = ["pendente", "fazendo", "concluido"];
@@ -223,4 +224,41 @@ $("logoutBtn").addEventListener("click", () => {
     window.location.href = "./login.html";
   }
 })();
+
+function renderTasks(tasks) {
+  setCounts(tasks);
+
+  for (const st of STATUSES) {
+    const col = $(`col-${st}`);
+    col.innerHTML = "";
+
+    const filtered = tasks.filter(
+      (t) => (t.status || "").toLowerCase() === st
+    );
+
+    for (const task of filtered) {
+      col.appendChild(makeTaskEl(task));
+    }
+  }
+}
+
+const searchInput = document.getElementById("searchInput");
+const searchBtn = document.getElementById("searchBtn");
+const filterType = document.getElementById("filterType");
+
+searchBtn.addEventListener("click", async () => {
+  const value = searchInput.value.trim();
+
+  if (!value) {
+    await refresh();
+    return;
+  }
+
+  try {
+    const tasks = await getTasks(filterType.value, value);
+    renderTasks(tasks);
+  } catch (error) {
+    console.error(error);
+  }
+});
 

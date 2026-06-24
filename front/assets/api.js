@@ -15,6 +15,28 @@ export function clearToken() {
   localStorage.removeItem(TOKEN_KEY);
 }
 
+const API_URL = "http://127.0.0.1:8000";
+
+export async function getTasks(filterType, value) {
+    let url = `${API_URL}/tasks/`;
+
+    if (value) {
+        url += `?${filterType}=${encodeURIComponent(value)}`;
+    }
+
+    const response = await fetch(url, {
+        headers: {
+            Authorization: `Bearer ${getToken()}`
+        }
+    });
+
+    if (!response.ok) {
+        throw new Error("Erro ao buscar tarefas");
+    }
+
+    return response.json();
+}
+
 async function request(path, { method = "GET", token, json, form } = {}) {
   const headers = { "ngrok-skip-browser-warning": "1" };
   if (token) headers.Authorization = `Bearer ${token}`;
